@@ -1,0 +1,103 @@
+{
+  "project": "tp-microservices",
+  "generatedAt": "2026-05-10",
+  "instructionsChecked": [
+    {
+      "step": 11,
+      "instruction": "Start the microservices and the gateway in order: movieMicroservice.js, tvShowMicroservice.js, apiGateway.js",
+      "status": "ready",
+      "evidence": [
+        "movieMicroservice.js defines a gRPC server on port 50051",
+        "tvShowMicroservice.js defines a gRPC server on port 50052",
+        "apiGateway.js defines the REST and GraphQL gateway on port 3000"
+      ],
+      "runOrder": [
+        "node movieMicroservice.js",
+        "node tvShowMicroservice.js",
+        "node apiGateway.js"
+      ]
+    },
+    {
+      "step": 12,
+      "instruction": "Testing the Gateway API with REST and GraphQL",
+      "status": "partially_verified",
+      "evidence": [
+        "REST routes are defined for movies and TV shows",
+        "GraphQL queries and mutations are defined in schema.gql and resolvers.js",
+        "JavaScript syntax checks passed for apiGateway.js, movieMicroservice.js, tvShowMicroservice.js and resolvers.js"
+      ],
+      "blockedBy": "Live endpoint testing requires MongoDB running at mongodb://localhost:27017/microservices. MongoDB was not installed or running in the local environment."
+    },
+    {
+      "step": 13,
+      "instruction": "Add movie and TV series creation, update and deletion operations on REST, GraphQL and gRPC",
+      "status": "done",
+      "evidence": [
+        "REST: POST, PUT and DELETE routes exist for /movies and /tvshows",
+        "GraphQL: createMovie, updateMovie, deleteMovie, createTvShow, updateTvShow and deleteTvShow mutations exist",
+        "gRPC: Create, Update and Delete RPCs exist in movie.proto and tvShow.proto and are implemented in both microservices"
+      ]
+    },
+    {
+      "step": 14,
+      "instruction": "Modify the application to connect to the database of your choice while respecting the data schema",
+      "status": "done",
+      "evidence": [
+        "movieMicroservice.js connects to MongoDB with Mongoose and defines a Movie schema with title and description",
+        "tvShowMicroservice.js connects to MongoDB with Mongoose and defines a TVShow schema with title and description",
+        "Returned API data maps MongoDB _id to the schema id field"
+      ],
+      "database": {
+        "type": "MongoDB",
+        "uri": "mongodb://localhost:27017/microservices"
+      }
+    }
+  ],
+  "localChecks": [
+    {
+      "command": "node --check apiGateway.js",
+      "status": "passed"
+    },
+    {
+      "command": "node --check movieMicroservice.js",
+      "status": "passed"
+    },
+    {
+      "command": "node --check tvShowMicroservice.js",
+      "status": "passed"
+    },
+    {
+      "command": "node --check resolvers.js",
+      "status": "passed"
+    }
+  ],
+  "fixesApplied": [
+    {
+      "file": "apiGateway.js",
+      "change": "Added global express.json() middleware so REST POST and PUT requests can read JSON request bodies."
+    },
+    {
+      "file": "package.json",
+      "change": "Aligned Express with the Express 4 Apollo middleware integration."
+    }
+  ],
+  "manualLiveTestCommands": {
+    "startServices": [
+      "node movieMicroservice.js",
+      "node tvShowMicroservice.js",
+      "node apiGateway.js"
+    ],
+    "restExamples": [
+      "POST http://localhost:3000/movies with JSON body { \"title\": \"Inception\", \"description\": \"A mind-bending thriller\" }",
+      "GET http://localhost:3000/movies",
+      "PUT http://localhost:3000/movies/{id} with JSON body { \"title\": \"Updated title\", \"description\": \"Updated description\" }",
+      "DELETE http://localhost:3000/movies/{id}",
+      "POST http://localhost:3000/tvshows with JSON body { \"title\": \"Breaking Bad\", \"description\": \"A chemistry teacher turns to crime\" }",
+      "GET http://localhost:3000/tvshows",
+      "PUT http://localhost:3000/tvshows/{id} with JSON body { \"title\": \"Updated title\", \"description\": \"Updated description\" }",
+      "DELETE http://localhost:3000/tvshows/{id}"
+    ],
+    "graphqlEndpoint": "POST http://localhost:3000/graphql"
+  },
+  "overallStatus": "complete_except_live_database_runtime_verification"
+}
